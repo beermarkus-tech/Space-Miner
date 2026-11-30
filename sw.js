@@ -1,6 +1,7 @@
 // Ore Rush service worker: offline support.
 // Bump VERSION whenever you deploy changes so old caches are cleared. Keep the number equal to BUILD in index.html.
-const VERSION = 'ore-rush-v10';
+const VERSION = 'ore-rush-v11';
+const NET_WAIT = 2500;   // ms to wait for the network before starting from the saved copy
 const SHELL = [
   './',
   './index.html',
@@ -32,11 +33,17 @@ self.addEventListener('fetch', (event) => {
 
   // The game page: network first so updates arrive, cache as offline fallback.
   if (req.mode === 'navigate' || (url.origin === location.origin && url.pathname.endsWith('.html'))) {
-    event.respondWith(
-      fetch(req.url, { cache: 'no-cache' })
-        .then((res) => { const copy = res.clone(); caches.open(VERSION).then((c) => c.put('./index.html', copy)); return res; })
-        .catch(() => caches.match('./index.html'))
-    );
+    // Network first, but never wait more than NET_WAIT ms when a saved copy exists: on a weak signal the request can hang
+    // for a long time without failing. A newer page that arrives later is still saved for next time.
+    const net = fetch(req.url, { cache: 'no-cache' })
+      .then((res) => { if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put('./index.html', copy)); } return res; });
+    event.waitUntil(net.catch(() => {}));
+    event.respondWith((async () => {
+      const saved = (await caches.match('./index.html')) || (await caches.match('./'));
+      if (!saved) return net;
+      const slow = new Promise((resolve) => setTimeout(() => resolve(saved), NET_WAIT));
+      try { return await Promise.race([net, slow]); } catch (e) { return saved; }
+    })());
     return;
   }
 

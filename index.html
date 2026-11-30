@@ -14,7 +14,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Ore Rush">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Exo+2:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Exo+2:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<!-- fonts load in the background: a slow or missing connection never blocks the game -->
 <style>
   :root{--cyan:#5ef0ff;--amber:#ffc845;--red:#ff5a5a;--panel:rgba(8,12,26,.84);--line:rgba(94,240,255,.28)}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -113,7 +114,7 @@
 <script>
 'use strict';
 // Build number, shown in the main menu. Bump it together with VERSION in sw.js on every push.
-const BUILD=10;
+const BUILD=11;
 // ================= helpers =================
 const TAU=Math.PI*2;
 const rand=(a,b)=>a+Math.random()*(b-a);
